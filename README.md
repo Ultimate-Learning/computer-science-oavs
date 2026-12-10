@@ -2,6 +2,10 @@
 
 A collection of course notes for the Odisha Adarsha Vidyalaya Sangathan (OAVS) computer science syllabus.
 
+## Study companion
+
+Open [the interactive study companion](index.html) in a browser to follow a guided course outline, review lesson examples, test your understanding, and open the corresponding PDF notes. The guide's lesson labels and examples are editorial aids; the repository PDFs are the primary source.
+
 ## Subjects
 
 - [Boolean Algebra](BOOLEAN%20ALGEBRA/)
