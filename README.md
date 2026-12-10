@@ -6,6 +6,8 @@ A collection of course notes for the Odisha Adarsha Vidyalaya Sangathan (OAVS) c
 
 Open [the interactive study companion](index.html) in a browser to follow a guided course outline, review lesson examples, test your understanding, and open the corresponding PDF notes. The guide's lesson labels and examples are editorial aids; the repository PDFs are the primary source.
 
+To enable deployment, a repository administrator must set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. After the workflow completes successfully, the site will be available at [GitHub Pages](https://ultimate-learning.github.io/computer-science-oavs/). Pushes to `main` deploy automatically; the workflow can also be started manually from the Actions tab.
+
 ## Subjects
 
 - [Boolean Algebra](BOOLEAN%20ALGEBRA/)
