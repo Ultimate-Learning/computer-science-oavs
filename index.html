@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#282a36">
   <meta name="description" content="Browse and study the Computer Science OAVS course PDFs in a Dracula-themed reader.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OAVS Library">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>OAVS Computer Science — PDF Library</title>
   <style>
     :root {
@@ -94,6 +99,7 @@
     .toolbar-button:hover:not(:disabled), .mobile-menu:hover { border-color: var(--purple); color: var(--purple); }
     .toolbar-button:disabled { opacity: .4; cursor: default; }
     .mobile-menu { display: none; }
+    #installButton[hidden] { display: none; }
 
     .app {
       display: grid;
@@ -231,6 +237,7 @@
       .brand-subtitle { font-size: 8px; }
       .mobile-menu { display: inline-flex; min-height: 32px; padding: 0 9px; }
       .top-actions > .toolbar-button { min-height: 32px; padding: 0 9px; }
+      .top-actions > #aboutButton { display: none; }
       .app { position: relative; height: calc(100vh - 58px); height: calc(100dvh - 58px); grid-template-columns: minmax(0, 1fr); }
       .sidebar {
         position: absolute;
@@ -271,7 +278,8 @@
       </div>
     </div>
     <div class="top-actions">
-      <a class="toolbar-button" href="README.md" target="_blank" rel="noopener">About this project ↗</a>
+      <button class="toolbar-button" id="installButton" type="button" hidden>Install app</button>
+      <a class="toolbar-button" id="aboutButton" href="README.md" target="_blank" rel="noopener">About this project ↗</a>
     </div>
   </header>
 
@@ -491,6 +499,30 @@
     renderLibrary();
     const requestedPath = new URLSearchParams(window.location.search).get("file");
     selectDocument(documents.some(document => document.path === requestedPath) ? requestedPath : documents[0].path);
+
+    const installButton = document.getElementById("installButton");
+    let installPrompt;
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      installPrompt = undefined;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = undefined;
+      installButton.hidden = true;
+    });
+
+    if (window.isSecureContext && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js").catch(error => {
+        console.error("Unable to register the offline app shell.", error);
+      });
+    }
   </script>
 </body>
 </html>

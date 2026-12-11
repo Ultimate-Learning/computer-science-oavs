@@ -6,6 +6,8 @@ A collection of course notes for the Odisha Adarsha Vidyalaya Sangathan (OAVS) c
 
 Open [the PDF library](index.html) in a browser to search notes by subject, choose a PDF, and read it in the built-in viewer. Use the viewer's controls to navigate pages and zoom, or open and download a PDF directly. The interface uses a Dracula-inspired dark theme.
 
+The site is installable as a Progressive Web App (PWA). On Android, open the deployed site in Chrome and choose **Install app** when it appears, or use Chrome's **Add to Home screen** menu. The reader adapts to phone screens and its app shell is available offline after the first visit; PDF files still need an internet connection and are loaded only when selected.
+
 To enable deployment, a repository administrator must set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. After the workflow completes successfully, the site will be available at [GitHub Pages](https://ultimate-learning.github.io/computer-science-oavs/). Pushes to `main` deploy automatically; the workflow can also be started manually from the Actions tab.
 
 ## Subjects
