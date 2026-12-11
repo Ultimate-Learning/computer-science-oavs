@@ -227,6 +227,7 @@
       font-size: 12px;
     }
     .viewer-fallback a { color: var(--cyan); }
+    .mobile-viewer-fallback { display: none; }
     .reader-hint { margin: 10px 2px 0; color: var(--muted); font-size: 10px; }
     .reader-hint strong { color: var(--yellow); font-weight: 650; }
 
@@ -257,6 +258,27 @@
       .reader-controls .toolbar-button { min-height: 30px; padding: 0 7px; font-size: 10px; }
       .reader-controls .open-label, .reader-controls .download-label { display: none; }
       .reader-hint { line-height: 1.5; }
+      .viewer iframe { display: none; }
+      .mobile-viewer-fallback {
+        display: flex;
+        min-height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.6;
+      }
+      .mobile-viewer-fallback p { max-width: 34ch; margin: 0; }
+      .mobile-viewer-fallback .toolbar-button {
+        min-height: 46px;
+        padding: 0 18px;
+        background: var(--purple);
+        color: var(--surface);
+        font-size: 13px;
+      }
     }
 
     @media (max-width: 390px) {
@@ -313,8 +335,12 @@
       </div>
       <section class="viewer" aria-label="Selected PDF">
         <iframe id="pdfViewer" title="Selected course PDF" src="about:blank"></iframe>
+        <div class="mobile-viewer-fallback">
+          <p>For reliable reading on phones, open this PDF in your browser's full-screen PDF viewer.</p>
+          <a class="toolbar-button" id="mobileReadButton" href="#" target="_self">Open PDF to read ↗</a>
+        </div>
       </section>
-      <p class="reader-hint"><strong>Study tip:</strong> Use the PDF toolbar to zoom and navigate pages. Your browser's built-in PDF viewer is used for reading.</p>
+      <p class="reader-hint"><strong>Study tip:</strong> Use the PDF viewer controls to zoom and navigate pages. On phones, tap <strong>Open PDF to read</strong> for full-screen reading.</p>
     </main>
   </div>
 
@@ -383,12 +409,15 @@
     const searchInput = document.getElementById("searchInput");
     const viewer = document.getElementById("pdfViewer");
     const openButton = document.getElementById("openButton");
+    const mobileReadButton = document.getElementById("mobileReadButton");
     const downloadButton = document.getElementById("downloadButton");
     const previousButton = document.getElementById("previousButton");
     const nextButton = document.getElementById("nextButton");
     const menuToggle = document.getElementById("menuToggle");
     const libraryNav = document.getElementById("libraryNav");
     let activePath = "";
+    const mobileLayout = window.matchMedia("(max-width: 760px)");
+    let previousMobileLayout = mobileLayout.matches;
 
     function pdfUrl(path) {
       return path.split("/").map(segment => encodeURIComponent(segment)).join("/");
@@ -464,9 +493,10 @@
       activePath = selectedDocument.path;
       document.getElementById("currentSubject").textContent = selectedDocument.subject;
       document.getElementById("currentTitle").textContent = selectedDocument.title;
-      viewer.src = `${url}#toolbar=1&navpanes=0&view=FitH`;
+      viewer.src = mobileLayout.matches ? "about:blank" : `${url}#toolbar=1&navpanes=0&view=FitH`;
       viewer.title = `${selectedDocument.title} — ${selectedDocument.subject}`;
       openButton.href = url;
+      mobileReadButton.href = url;
       downloadButton.href = url;
       downloadButton.download = selectedDocument.path.split("/").pop();
       previousButton.disabled = index === 0;
@@ -475,6 +505,17 @@
       nextButton.onclick = () => selectDocument(documents[index + 1].path);
       renderLibrary();
     }
+
+    window.addEventListener("resize", () => {
+      if (mobileLayout.matches === previousMobileLayout) return;
+      previousMobileLayout = mobileLayout.matches;
+      if (!activePath) return;
+      const selectedDocument = documents.find(document => document.path === activePath);
+      if (!selectedDocument) return;
+      viewer.src = mobileLayout.matches
+        ? "about:blank"
+        : `${pdfUrl(selectedDocument.path)}#toolbar=1&navpanes=0&view=FitH`;
+    });
 
     function closeMobileMenu() {
       libraryNav.classList.remove("open");
