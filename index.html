@@ -3,888 +3,494 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive study companion for the Computer Science OAVS syllabus notes repository.">
-  <title>Fieldnotes — Computer Science Study Companion</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#282a36">
+  <meta name="description" content="Browse and study the Computer Science OAVS course PDFs in a Dracula-themed reader.">
+  <title>OAVS Computer Science — PDF Library</title>
   <style>
     :root {
-      color-scheme: light;
-      --paper: #f7f6f2;
-      --panel: #fffefa;
-      --ink: #202820;
-      --muted: #737a70;
-      --line: #e5e6dd;
-      --accent: #28624d;
-      --accent-soft: #e8f1eb;
-      --code: #17231f;
-      --code-ink: #e2eee7;
-      --serif: Georgia, "Times New Roman", serif;
-    }
-    [data-theme="dark"] {
       color-scheme: dark;
-      --paper: #171b19;
-      --panel: #202522;
-      --ink: #e8ece8;
-      --muted: #a0aaa2;
-      --line: #343c37;
-      --accent: #9ac9ac;
-      --accent-soft: #263a2e;
-      --code: #101512;
-      --code-ink: #e2eee7;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
+      --background: #282a36;
+      --surface: #21222c;
+      --surface-raised: #343746;
+      --line: #44475a;
+      --foreground: #f8f8f2;
+      --muted: #a9adbd;
+      --purple: #bd93f9;
+      --pink: #ff79c6;
+      --cyan: #8be9fd;
+      --green: #50fa7b;
+      --yellow: #f1fa8c;
+      --red: #ff5555;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
-      transition: background .2s, color .2s;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
     }
-    button, a { -webkit-tap-highlight-color: transparent; }
-    button { font: inherit; }
-    a { color: inherit; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
     .topbar {
-      height: 66px; display: flex; align-items: center; justify-content: space-between;
-      padding: 0 28px; border-bottom: 1px solid var(--line); background: var(--panel);
-      position: sticky; top: 0; z-index: 20;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      height: 64px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
     }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+
+    .brand { display: flex; min-width: 0; align-items: center; gap: 11px; }
     .brand-mark {
-      width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px;
-      background: var(--accent); color: var(--panel); font-family: var(--serif); font-size: 19px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--purple);
+      color: var(--surface);
+      font-size: 19px;
+      font-weight: 850;
     }
-    .brand-name { font-family: var(--serif); font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
-    .brand-caption { color: var(--muted); font-size: 11px; margin-left: 7px; }
-    .top-actions { display: flex; align-items: center; gap: 10px; }
-    .top-button {
-      border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; background: var(--panel);
-      color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600;
+    .brand-copy { min-width: 0; }
+    .brand-title { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.01em; }
+    .brand-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+    .top-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+    .toolbar-button, .mobile-menu {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface-raised);
+      color: var(--foreground);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
     }
-    .top-button:hover { border-color: var(--accent); color: var(--accent); }
-    .app { display: grid; grid-template-columns: 252px minmax(0, 1fr) 292px; min-height: calc(100vh - 66px); }
-    .left-rail {
-      border-right: 1px solid var(--line); padding: 25px 14px 30px 19px; background: var(--panel);
-      position: sticky; top: 66px; height: calc(100vh - 66px); overflow-y: auto;
-    }
-    .rail-heading, .eyebrow {
-      color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 750;
-    }
-    .course-progress { margin: 8px 0 25px; }
-    .progress-copy { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
-    .progress-track { height: 4px; background: var(--line); border-radius: 10px; overflow: hidden; }
-    .progress-fill { width: 0; height: 100%; background: var(--accent); transition: width .25s ease; }
-    .module { margin: 0 0 18px; }
-    .module-title {
-      display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 7px; border: 0; background: none;
-      text-align: left; color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 750;
-    }
-    .module-title:hover { color: var(--accent); }
-    .module-number { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 10px; }
-    .module-count { color: var(--muted); margin-left: auto; font-size: 10px; font-weight: 500; }
-    .lesson-list { margin: 3px 0 0 9px; padding-left: 12px; border-left: 1px solid var(--line); }
-    .lesson-link {
-      width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 6px 7px; border: 0;
-      border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
-      text-align: left; font-size: 11px; line-height: 1.4;
-    }
-    .lesson-link:hover { color: var(--ink); background: var(--paper); }
-    .lesson-link.active { color: var(--accent); background: var(--accent-soft); font-weight: 700; }
-    .lesson-dot { width: 6px; height: 6px; flex: 0 0 6px; margin-top: 5px; border: 1px solid currentColor; border-radius: 50%; }
-    .lesson-link.done .lesson-dot { background: var(--accent); border-color: var(--accent); }
-    main { min-width: 0; padding: 40px clamp(24px, 5vw, 75px) 68px; }
-    .reader { width: min(100%, 760px); margin: 0 auto; }
-    .breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; margin-bottom: 23px; }
-    .breadcrumb span:last-child { color: var(--ink); }
-    .lesson-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .tag {
-      border-radius: 20px; padding: 3px 9px; background: var(--accent-soft); color: var(--accent);
-      font-size: 10px; font-weight: 750; letter-spacing: .03em;
-    }
-    .reading-time { color: var(--muted); font-size: 11px; }
-    h1, h2, h3 { line-height: 1.2; }
-    h1 { margin: 0; font-family: var(--serif); font-size: clamp(32px, 4vw, 46px); letter-spacing: -.045em; font-weight: 500; }
-    .dek { max-width: 660px; color: var(--muted); font-family: var(--serif); font-size: 18px; line-height: 1.55; margin: 13px 0 25px; }
-    .lesson-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 31px; }
-    .nav-btn {
-      border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; background: var(--panel);
-      color: var(--ink); cursor: pointer; font-size: 11px;
-    }
-    .nav-btn:disabled { opacity: .42; cursor: default; }
-    .nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-    .lesson-index { margin-left: auto; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-    .article-section { border-top: 1px solid var(--line); padding: 23px 0 26px; }
-    .article-section h2 { margin: 0 0 12px; font-family: var(--serif); font-weight: 600; font-size: 23px; letter-spacing: -.025em; }
-    .article-section p { color: var(--ink); margin: 0 0 12px; font-size: 14px; line-height: 1.8; }
-    .article-section p:last-child { margin-bottom: 0; }
-    .dropcap:first-letter { float: left; font: 50px/.8 var(--serif); padding: 7px 7px 0 0; color: var(--accent); }
-    .callout {
-      display: flex; gap: 11px; margin: 17px 0 2px; padding: 13px 15px; border: 1px solid var(--line);
-      border-left: 3px solid var(--accent); border-radius: 5px; background: var(--panel); color: var(--muted);
-      font-size: 12px; line-height: 1.65;
-    }
-    .callout strong { color: var(--ink); }
-    .code-card { overflow: hidden; border: 1px solid #26342d; border-radius: 9px; background: var(--code); margin: 15px 0 8px; }
-    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 13px; border-bottom: 1px solid #33413a; color: #a7b9ae; font-size: 10px; }
-    .code-head button { border: 0; background: transparent; color: #c3d2c8; cursor: pointer; font-size: 10px; }
-    pre { margin: 0; overflow-x: auto; padding: 16px 17px 18px; color: var(--code-ink); font: 12px/1.75 "Cascadia Code", Consolas, monospace; tab-size: 2; }
-    .kw { color: #c792ea; } .str { color: #c3e88d; } .cm { color: #82968b; font-style: italic; }
-    .num { color: #f7c873; } .fn { color: #82aaff; }
-    .code-note { color: var(--muted); font-size: 11px; }
-    .flow {
-      display: flex; align-items: stretch; gap: 7px; flex-wrap: wrap; margin: 17px 0 4px;
-      counter-reset: flow;
-    }
-    .flow-step {
-      position: relative; flex: 1 1 105px; min-width: 88px; padding: 11px 9px 10px; border: 1px solid var(--line);
-      border-radius: 7px; background: var(--panel); color: var(--ink); font-size: 11px; line-height: 1.45;
-    }
-    .flow-step:before { counter-increment: flow; content: "0" counter(flow); display: block; color: var(--accent); font-size: 9px; font-weight: 800; margin-bottom: 5px; }
-    .flow-arrow { display: grid; align-items: center; color: var(--muted); font-size: 13px; }
-    .takeaway { padding: 14px 16px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); font-size: 13px; }
-    .takeaway strong { color: var(--accent); }
-    .finish-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 7px; }
-    .complete-btn {
-      border: 1px solid var(--accent); border-radius: 7px; padding: 9px 13px; background: var(--accent);
-      color: var(--panel); cursor: pointer; font-size: 11px; font-weight: 750;
-    }
-    .complete-btn.completed { background: var(--panel); color: var(--accent); }
-    .finish-hint { color: var(--muted); font-size: 10px; }
-    .right-rail { border-left: 1px solid var(--line); padding: 28px 18px 34px; background: var(--panel); }
-    .side-card { padding: 0 0 21px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
-    .side-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font-size: 12px; font-weight: 800; }
-    .file-kicker { color: var(--muted); font-size: 10px; margin: -5px 0 10px; }
-    .file-link {
-      display: block; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
-      text-decoration: none; font-size: 10px; line-height: 1.55; overflow-wrap: anywhere;
-    }
-    .file-link:hover { border-color: var(--accent); color: var(--accent); }
-    .file-label { color: var(--muted); display: block; font-size: 9px; margin-bottom: 3px; }
-    .quiz-count { color: var(--muted); font-weight: 500; font-size: 10px; }
-    .quiz-question { margin: 13px 0; }
-    .quiz-prompt { font-size: 11px; font-weight: 700; line-height: 1.5; margin: 0 0 8px; }
-    .quiz-option {
-      display: flex; align-items: flex-start; gap: 7px; padding: 7px 8px; border: 1px solid transparent;
-      border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 10px; line-height: 1.4; margin: 3px 0;
-    }
-    .quiz-option:hover { background: var(--paper); color: var(--ink); }
-    .quiz-option input { margin: 2px 0 0; accent-color: var(--accent); }
-    .quiz-option.correct { border-color: #69a27c; background: var(--accent-soft); color: var(--ink); }
-    .quiz-option.incorrect { border-color: #cf7972; background: #faecea; color: #753b37; }
-    [data-theme="dark"] .quiz-option.incorrect { background: #402a28; color: #f1c2bd; }
-    .quiz-feedback { min-height: 18px; color: var(--muted); font-size: 10px; margin: 7px 0 0; }
-    .check-btn {
-      width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 7px; background: var(--panel);
-      color: var(--ink); cursor: pointer; font-size: 10px; font-weight: 700;
-    }
-    .check-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .glossary-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .glossary-term {
-      border: 1px solid var(--line); border-radius: 20px; padding: 4px 8px; background: var(--panel);
-      color: var(--accent); cursor: pointer; font-size: 10px; font-weight: 650;
-    }
-    .glossary-term:hover, .glossary-term.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .glossary-definition { min-height: 44px; margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
-    .context-note { color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .toolbar-button:hover:not(:disabled), .mobile-menu:hover { border-color: var(--purple); color: var(--purple); }
+    .toolbar-button:disabled { opacity: .4; cursor: default; }
     .mobile-menu { display: none; }
-    @media (max-width: 1120px) {
-      .app { grid-template-columns: 230px minmax(0, 1fr); }
-      .right-rail { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); padding: 22px clamp(24px, 5vw, 75px); }
-      .right-inner { width: min(100%, 760px); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
-      .right-inner .side-card:nth-child(3) { border-bottom: 0; }
+
+    .app {
+      display: grid;
+      height: calc(100vh - 64px);
+      height: calc(100dvh - 64px);
+      grid-template-columns: 280px minmax(0, 1fr);
     }
-    @media (max-width: 720px) {
-      .topbar { height: 58px; padding: 0 14px; }
-      .brand-caption { display: none; }
-      .top-actions .top-button { padding: 6px 8px; }
-      .mobile-menu { display: inline-flex; }
-      .app { display: block; }
-      .left-rail { display: none; position: fixed; z-index: 15; top: 58px; bottom: 0; left: 0; width: min(310px, 88vw); height: auto; box-shadow: 12px 0 30px #0002; }
-      .left-rail.open { display: block; }
-      main { padding: 27px 19px 43px; }
-      .right-rail { padding: 22px 19px 30px; }
-      .right-inner { display: block; }
-      .right-inner .side-card:nth-child(3) { border-bottom: 1px solid var(--line); }
-      h1 { font-size: 34px; }
-      .dek { font-size: 16px; }
-      .flow { gap: 5px; }
-      .flow-step { flex-basis: 100px; }
-      .flow-arrow { display: none; }
+
+    .sidebar {
+      min-height: 0;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .sidebar-head { padding: 19px 16px 13px; }
+    .sidebar-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .sidebar-title { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+    .document-count { color: var(--muted); font-size: 10px; }
+    .search-wrap { position: relative; margin-top: 13px; }
+    .search-icon { position: absolute; top: 8px; left: 10px; color: var(--muted); font-size: 13px; pointer-events: none; }
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 31px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 11px;
+    }
+    .search-input::placeholder { color: #85899c; }
+    .subject { padding: 4px 9px 10px; }
+    .subject-heading {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px 6px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .subject-heading:hover { color: var(--foreground); }
+    .subject-heading .subject-count { margin-left: auto; font-size: 9px; font-weight: 500; letter-spacing: 0; }
+    .document-list { display: grid; gap: 2px; }
+    .document-button {
+      display: flex;
+      width: 100%;
+      min-height: 34px;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .document-button:hover { background: var(--surface-raised); color: var(--foreground); }
+    .document-button[aria-current="page"] { background: #3a3150; color: var(--purple); font-weight: 700; }
+    .pdf-icon { flex: 0 0 auto; color: var(--pink); font-size: 9px; font-weight: 850; }
+    .document-name { overflow: hidden; text-overflow: ellipsis; }
+    .empty-state { padding: 14px 10px; color: var(--muted); font-size: 11px; }
+
+    .reader { display: flex; min-width: 0; min-height: 0; flex-direction: column; padding: 17px 20px 19px; }
+    .reader-toolbar {
+      display: flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+    .current-document { min-width: 0; }
+    .current-subject {
+      margin: 0 0 3px;
+      overflow: hidden;
+      color: var(--cyan);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .current-title {
+      overflow: hidden;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .reader-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+    .reader-controls .toolbar-button { min-height: 31px; padding: 0 9px; }
+    .viewer {
+      position: relative;
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #1e1f29;
+    }
+    .viewer iframe { width: 100%; min-height: 0; flex: 1; border: 0; background: #1e1f29; }
+    .viewer-fallback {
+      display: flex;
+      min-height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+    .viewer-fallback a { color: var(--cyan); }
+    .reader-hint { margin: 10px 2px 0; color: var(--muted); font-size: 10px; }
+    .reader-hint strong { color: var(--yellow); font-weight: 650; }
+
+    @media (max-width: 760px) {
+      body { overflow: hidden; }
+      .topbar { height: 58px; padding: 0 12px; }
+      .brand-mark { width: 31px; height: 31px; flex-basis: 31px; }
+      .brand-subtitle { font-size: 8px; }
+      .mobile-menu { display: inline-flex; min-height: 32px; padding: 0 9px; }
+      .top-actions > .toolbar-button { min-height: 32px; padding: 0 9px; }
+      .app { position: relative; height: calc(100vh - 58px); height: calc(100dvh - 58px); grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        width: min(310px, 88vw);
+        box-shadow: 14px 0 35px #0007;
+      }
+      .sidebar.open { display: block; }
+      .reader { padding: 12px 10px 13px; }
+      .reader-toolbar { align-items: flex-start; gap: 8px; }
+      .current-title { max-width: 44vw; font-size: 12px; }
+      .reader-controls { gap: 4px; }
+      .reader-controls .toolbar-button { min-height: 30px; padding: 0 7px; font-size: 10px; }
+      .reader-controls .open-label, .reader-controls .download-label { display: none; }
+      .reader-hint { line-height: 1.5; }
+    }
+
+    @media (max-width: 390px) {
+      .brand-title { font-size: 12px; }
+      .topbar { gap: 7px; }
+      .top-actions { gap: 5px; }
+      .reader-controls .toolbar-button { padding: 0 6px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Fieldnotes home">
-      <span class="brand-mark">f</span>
-      <span class="brand-name">Fieldnotes</span>
-      <span class="brand-caption">COMPUTER SCIENCE · OAVS</span>
-    </a>
+    <div class="brand">
+      <button class="mobile-menu" id="menuToggle" aria-expanded="false" aria-controls="libraryNav" aria-label="Open course library">☰</button>
+      <span class="brand-mark" aria-hidden="true">⌘</span>
+      <div class="brand-copy">
+        <p class="brand-title">Computer Science Library</p>
+        <p class="brand-subtitle">OAVS · STUDY READER</p>
+      </div>
+    </div>
     <div class="top-actions">
-      <button class="top-button mobile-menu" id="menuToggle" aria-expanded="false" aria-controls="courseNav">☰ <span class="sr-only">Course outline</span></button>
-      <button class="top-button" id="themeToggle" aria-label="Toggle dark theme">◐ <span id="themeLabel">Dark mode</span></button>
+      <a class="toolbar-button" href="README.md" target="_blank" rel="noopener">About this project ↗</a>
     </div>
   </header>
 
   <div class="app">
-    <nav class="left-rail" id="courseNav" aria-label="Course outline">
-      <div class="rail-heading">Your learning path</div>
-      <div class="course-progress">
-        <div class="progress-copy"><span>Reading progress</span><span id="progressText">0 / 32</span></div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <nav class="sidebar" id="libraryNav" aria-label="Course PDF library">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <h1 class="sidebar-title">Course materials</h1>
+          <span class="document-count" id="documentCount"></span>
+        </div>
+        <label class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input class="search-input" id="searchInput" type="search" placeholder="Search subjects and PDFs" autocomplete="off" aria-label="Search course PDFs">
+        </label>
       </div>
-      <div id="outline"></div>
+      <div id="courseList"></div>
     </nav>
 
-    <main>
-      <article class="reader" id="reader" aria-live="polite"></article>
-    </main>
-
-    <aside class="right-rail" aria-label="Lesson references and activities">
-      <div class="right-inner">
-        <section class="side-card">
-          <h2 class="side-title">Traceable file map <span aria-hidden="true">↗</span></h2>
-          <p class="file-kicker">Primary repository reading for this lesson</p>
-          <div id="fileMap"></div>
-        </section>
-        <section class="side-card">
-          <h2 class="side-title">Quick quiz <span class="quiz-count">2 questions</span></h2>
-          <div id="quiz"></div>
-          <button class="check-btn" id="checkQuiz">Check answers</button>
-          <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
-        </section>
-        <section class="side-card">
-          <h2 class="side-title">Lesson glossary</h2>
-          <div class="glossary-list" id="glossary"></div>
-          <p class="glossary-definition" id="glossaryDefinition">Select a term to see its meaning in this lesson.</p>
-        </section>
-        <section class="side-card">
-          <h2 class="side-title">About this guide</h2>
-          <p class="context-note">The repository contains scanned, image-based PDF notes, not searchable source code. Lesson names and explanations here form an editorial study path; they are not claims about exact slide titles or a transcription of the PDFs. Open the linked notes to verify the original material. Code samples are original teaching examples.</p>
-        </section>
+    <main class="reader" aria-label="PDF reader">
+      <div class="reader-toolbar">
+        <div class="current-document" aria-live="polite">
+          <p class="current-subject" id="currentSubject"></p>
+          <h2 class="current-title" id="currentTitle">Choose a PDF to begin</h2>
+        </div>
+        <div class="reader-controls">
+          <button class="toolbar-button" id="previousButton" type="button" aria-label="Previous PDF">← <span>Prev</span></button>
+          <button class="toolbar-button" id="nextButton" type="button" aria-label="Next PDF"><span>Next</span> →</button>
+          <a class="toolbar-button" id="openButton" href="#" target="_blank" rel="noopener" aria-label="Open PDF in a new tab">↗ <span class="open-label">Open</span></a>
+          <a class="toolbar-button" id="downloadButton" href="#" download aria-label="Download PDF">↓ <span class="download-label">Save</span></a>
+        </div>
       </div>
-    </aside>
+      <section class="viewer" aria-label="Selected PDF">
+        <iframe id="pdfViewer" title="Selected course PDF" src="about:blank"></iframe>
+      </section>
+      <p class="reader-hint"><strong>Study tip:</strong> Use the PDF toolbar to zoom and navigate pages. Your browser's built-in PDF viewer is used for reading.</p>
+    </main>
   </div>
 
   <script>
-    const modules = [
-      {
-        title: "Computer & data foundations",
-        description: "Start with the machine model: what computers do, how data is represented, and how information moves between people and machines.",
-        lessons: [
-          {
-            title: "What a computer does",
-            file: "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-01_1793701833.pdf",
-            core: "A computer accepts data, processes it under instructions, and produces useful output.",
-            walk: "A useful way to understand a computer is as a coordinated system rather than a single box. Input devices turn events into data; the processor follows instructions; memory holds working values; and output devices present results. Storage keeps information after the immediate task ends. These roles explain why a calculator, a laptop, and a server share the same underlying pattern even when their hardware differs.",
-            snippet: "input  = read_from_device()\\nprogram = load_instructions()\\nresult = process(program, input)\\nwrite_to_output(result)",
-            flow: ["Input is captured", "Instructions are loaded", "Data is processed", "A result is presented"],
-            terms: [["Input", "Data or signals supplied to a system for processing."], ["Processor", "The component that carries out program instructions."], ["Output", "Information produced for a person or another system."]],
-            takeaway: "Trace a task by naming its input, processing step, and output; do not confuse long-term storage with working memory."
-          },
-          {
-            title: "Data representation",
-            file: "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-02_1793793057.pdf",
-            core: "Computers encode different kinds of information as patterns of bits.",
-            walk: "Hardware ultimately distinguishes two states, commonly represented as 0 and 1. Groups of bits can encode numbers, characters, colours, or instructions, but the interpretation depends on an agreed representation. The same bit pattern can mean different things under different formats. This is why a file needs both data and a convention—such as a character encoding or numeric format—for interpreting that data.",
-            snippet: "bits = \"01000001\"\\ncharacter = decode(bits, encoding=\"ASCII\")\\n# The encoding determines how the bit pattern is interpreted.",
-            flow: ["Choose a representation", "Encode values as bits", "Store or transmit bits", "Decode with the same convention"],
-            terms: [["Bit", "A single binary digit: 0 or 1."], ["Encoding", "A rule that maps information to a bit pattern."], ["Byte", "A group of eight bits, commonly used as a basic storage unit."]],
-            takeaway: "When data looks incorrect, check whether the reader is using the same representation as the writer."
-          },
-          {
-            title: "Number systems & conversion",
-            file: "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-03_1793876436.pdf",
-            core: "A positional number system assigns each digit a value based on its place and base.",
-            walk: "Decimal uses powers of ten, while binary uses powers of two. To convert a binary value to decimal, multiply each bit by its positional power and add the results. To convert a positive decimal integer to binary, repeatedly divide by two and read the remainders in reverse. These procedures make the relationship between human-readable numbers and machine representation explicit.",
-            snippet: "binary = \"1011\"\\nvalue = 0\\nfor bit in binary:\\n    value = value * 2 + int(bit)\\n# Result: 11 in decimal",
-            flow: ["Read digits left to right", "Multiply accumulated value by base", "Add the next digit", "Interpret the final value"],
-            terms: [["Base", "The number of distinct digit symbols in a positional system."], ["Place value", "A digit's weight, determined by its position and the system's base."], ["Binary", "A base-2 number system using the digits 0 and 1."]],
-            takeaway: "For binary-to-decimal conversion, each position contributes its bit multiplied by the corresponding power of two."
-          }
-        ]
-      },
-      {
-        title: "Software, instructions & files",
-        description: "Connect programs to the operating system and persistent information: software provides instructions, while files organize stored data.",
-        lessons: [
-          {
-            title: "Software and its role",
-            file: "SOFTWARE/Software-01_1794393279.pdf",
-            core: "Software is the organized set of instructions and data that tells hardware what work to perform.",
-            walk: "Hardware supplies physical capabilities, but a computer needs software to coordinate them. System software manages shared resources and provides a platform; application software helps a user complete a task. An application requests services rather than directly controlling every hardware detail. This separation lets the same application idea work across machines with compatible system software.",
-            snippet: "user_action = application.collect_request()\\nresult = operating_system.provide_service(user_action)\\napplication.present(result)",
-            flow: ["User requests a task", "Application interprets the request", "System software coordinates resources", "The result returns to the user"],
-            terms: [["System software", "Software that manages the computer and supports other programs."], ["Application", "Software focused on a user-facing task."], ["Resource", "A shared capability such as processor time, memory, or storage."]],
-            takeaway: "Distinguish the user's task from the system services that make the task possible."
-          },
-          {
-            title: "Software categories & lifecycle",
-            file: "SOFTWARE/Software-02_1794495828.pdf",
-            core: "Programs are built and maintained through a cycle of requirements, design, implementation, testing, and revision.",
-            walk: "A reliable program starts with a clear need. Design turns that need into a plan; implementation expresses the plan as instructions; testing compares observed behaviour with expected behaviour. Feedback can lead to changes in any earlier stage. Thinking in a lifecycle discourages the idea that software is finished as soon as it first runs.",
-            snippet: "while not accepted:\\n    requirements = clarify_user_need()\\n    design = plan_solution(requirements)\\n    build = implement(design)\\n    evidence = test(build)\\n    accepted = review(evidence)",
-            flow: ["Understand the need", "Design a solution", "Build the software", "Test and improve"],
-            terms: [["Requirement", "A statement of a need or expected behaviour."], ["Implementation", "The act of turning a design into an executable program."], ["Testing", "Checking behaviour against expected results."]],
-            takeaway: "Treat testing and revision as part of development, not as optional work after coding."
-          },
-          {
-            title: "Instructions & program execution",
-            file: "SOFTWARE/Instruction_1794911670.pdf",
-            core: "An instruction specifies an operation and the information or location it acts on.",
-            walk: "A processor does not infer a programmer's intention; it follows encoded instructions. At a high level, execution repeatedly obtains an instruction, interprets its operation, obtains required data, and performs the operation. Branches can change which instruction comes next. This simple model explains how a written algorithm becomes machine activity.",
-            snippet: "while running:\\n    instruction = fetch(program_counter)\\n    operation, operands = decode(instruction)\\n    result = execute(operation, operands)\\n    program_counter = next_address(instruction, result)",
-            flow: ["Fetch an instruction", "Decode its operation", "Execute with operands", "Select the next instruction"],
-            terms: [["Instruction", "A machine-readable command for a processor."], ["Operand", "A value or location used by an operation."], ["Program counter", "A processor register that tracks the next instruction address."]],
-            takeaway: "A branch or jump changes the next instruction address; ordinary sequential execution advances to the following instruction."
-          },
-          {
-            title: "Files & directories",
-            file: "SOFTWARE/FileConcepts_1794825625.pdf",
-            core: "A file gives stored information a named unit, while directories organize files into a navigable structure.",
-            walk: "Applications use files to preserve data beyond a running session. A file name helps people identify content, while a path identifies its location within a directory hierarchy. Programs should choose a format and interpret its contents consistently. Separating a file's name, path, and content helps diagnose common mistakes such as opening the wrong copy or assuming an extension guarantees a format.",
-            snippet: "path = \"notes/unit-01.txt\"\\nwith open(path, \"r\", encoding=\"utf-8\") as file:\\n    contents = file.read()\\n# The path identifies the file; the read operation obtains its contents.",
-            flow: ["Choose a path", "Resolve directory and file name", "Open with an access mode", "Read or write content", "Close the resource"],
-            terms: [["File", "A named collection of stored data."], ["Directory", "A container used to organize files and other directories."], ["Path", "A description of a file's location in a file system."]],
-            takeaway: "A file path locates data; the file format and application determine how that data is interpreted."
-          }
-        ]
-      },
-      {
-        title: "Boolean algebra",
-        description: "Reason about true/false values and logical operations—the foundation for decision-making in programs and digital circuits.",
-        lessons: [
-          {
-            title: "Boolean values & logical operations",
-            file: "BOOLEAN ALGEBRA/Boolean-01_1793966381.pdf",
-            core: "Boolean algebra works with two truth values and operations that combine or transform them.",
-            walk: "A Boolean expression evaluates to true or false. NOT reverses a truth value; AND is true only when both inputs are true; OR is true when at least one input is true. These operators let a decision be expressed precisely. Evaluate compound expressions with care: parentheses and operator precedence affect which operations are grouped together.",
-            snippet: "eligible = (age >= 18) AND has_consent\\nshow_form = eligible OR administrator_override\\n# Parentheses make the intended grouping visible.",
-            flow: ["Read the input truth values", "Apply NOT, AND, or OR", "Respect grouping", "Use the final truth value to decide"],
-            terms: [["Boolean", "A value with one of two truth states: true or false."], ["AND", "A logical operation true only if both operands are true."], ["OR", "A logical operation true if at least one operand is true."]],
-            takeaway: "Write down each input truth value and evaluate grouped operations before using the result in a decision."
-          },
-          {
-            title: "Truth tables & Boolean laws",
-            file: "BOOLEAN ALGEBRA/Boolean-02_1794048880.pdf",
-            core: "Truth tables enumerate an expression's outcomes, while Boolean laws help simplify equivalent expressions.",
-            walk: "A truth table lists every possible input combination and the expression's output for each row. Comparing two expressions row by row proves whether they are equivalent. Algebraic laws—such as identity, complement, and De Morgan's laws—can then simplify logic without changing its behaviour. The table gives a concrete check on symbolic transformations.",
-            snippet: "NOT (A AND B) == (NOT A) OR (NOT B)\\n\\n# Check all four pairs: (False,False), (False,True),\\n# (True,False), (True,True).",
-            flow: ["List all input combinations", "Evaluate the original expression", "Evaluate the transformed expression", "Compare each row"],
-            terms: [["Truth table", "A table showing outputs for every possible input combination."], ["Equivalent expressions", "Expressions that produce the same output for every input."], ["De Morgan's law", "A rule for distributing NOT across AND or OR while switching the operator."]],
-            takeaway: "Validate a proposed simplification against every truth-table row, especially when negation crosses a grouped expression."
-          }
-        ]
-      },
-      {
-        title: "Microprocessor fundamentals",
-        description: "See how a processor's internal parts coordinate to fetch and execute instructions and communicate with memory and devices.",
-        lessons: [
-          {
-            title: "Processor, registers & instruction cycle",
-            file: "MICROPROCESSOR/Microprocessor_1794307265.pdf",
-            core: "A microprocessor coordinates arithmetic, control, and data movement by executing instructions in sequence.",
-            walk: "The arithmetic logic unit performs operations, registers hold small working values, and the control unit coordinates the steps. The processor fetches an instruction from memory, decodes what it means, and executes it. Address and data pathways connect the processor to memory and input/output. This model links the abstract program counter to physical data movement.",
-            snippet: "instruction = memory[PC]       # fetch\\noperation = decode(instruction)  # decode\\nresult = ALU(operation)           # execute\\nPC = PC + instruction_size       # continue",
-            flow: ["Program counter selects address", "Instruction is fetched", "Control decodes operation", "ALU or data path executes", "State is updated"],
-            terms: [["Register", "A small, fast storage location inside a processor."], ["ALU", "The arithmetic logic unit that performs arithmetic and logical operations."], ["Instruction cycle", "The repeated sequence of fetching, decoding, and executing instructions."]],
-            takeaway: "Follow both the instruction and the changing processor state; execution includes updating registers and the next address."
-          }
-        ]
-      },
-      {
-        title: "Operating systems",
-        description: "Study the software layer that shares hardware safely among programs and gives users a consistent way to work.",
-        lessons: [
-          {
-            title: "Operating-system services",
-            file: "OPERATING SYSTEM/OperatingSystem-01_1794571236.pdf",
-            core: "An operating system manages hardware resources and offers common services to applications.",
-            walk: "Programs need memory, processor time, files, and device access. The operating system coordinates these shared resources so applications do not each need to manage hardware from scratch. It also provides a user interface and services for starting programs. This mediation makes a multi-program computer usable and helps keep resource use orderly.",
-            snippet: "application.request(\"read file\")\\nos.check_access(request)\\ndata = os.read_from_storage(request.path)\\napplication.receive(data)",
-            flow: ["Application requests a service", "OS checks and coordinates access", "Hardware performs the operation", "OS returns a result"],
-            terms: [["Operating system", "System software that manages computer hardware and provides services to programs."], ["Process", "A running instance of a program."], ["Device driver", "Software that lets the OS communicate with a hardware device."]],
-            takeaway: "An application asks the operating system for managed services instead of assuming direct control of every device."
-          },
-          {
-            title: "Processes, memory & files",
-            file: "OPERATING SYSTEM/OperatingSystem-02_1794653211.pdf",
-            core: "The operating system allocates memory and processor time while keeping each running program's work organized.",
-            walk: "A process is a program in execution, with state the system must track. The scheduler chooses which ready process receives processor time; memory management assigns and protects address spaces. File services provide durable storage with controlled access. These services work together: a process can request a file, wait for the device, and resume when data is ready.",
-            snippet: "process = scheduler.next_ready()\\nif process:\\n    memory.map(process.address_space)\\n    cpu.run_for(process, time_slice)\\n    scheduler.save_state(process)",
-            flow: ["Create or ready a process", "Allocate protected resources", "Schedule processor time", "Save state and wait or continue"],
-            terms: [["Scheduler", "The OS component that selects which ready process runs next."], ["Address space", "The memory locations a process can use, as managed by the OS."], ["Time slice", "A bounded interval of processor time assigned to a process."]],
-            takeaway: "Sharing a processor means scheduling and preserving process state; it does not mean every process runs simultaneously on one core."
-          }
-        ]
-      },
-      {
-        title: "Computer networking",
-        description: "Understand how devices exchange information, how protocols organize communication, and how networks connect at different scales.",
-        lessons: [
-          {
-            title: "Networks & communication basics",
-            file: "NETWORKING/Networking-01_1794998319.pdf",
-            core: "A network connects devices so they can exchange data using agreed communication rules.",
-            walk: "A sender divides information into units that can travel across a medium; a receiver interprets those units and reconstructs useful data. Protocols define addressing, formatting, and expected behaviour. Physical connections carry signals, while network software decides how to package and direct information. Without shared rules, connected devices cannot reliably understand one another.",
-            snippet: "message = encode(data, protocol)\\npacket = add_address(message, destination)\\nsend(packet, network_medium)\\nreceived = decode(receive(), protocol)",
-            flow: ["Prepare data", "Apply protocol and addressing", "Transmit over a medium", "Receive and interpret"],
-            terms: [["Protocol", "A shared set of rules for exchanging data."], ["Medium", "The physical or wireless path that carries signals."], ["Packet", "A formatted unit of data sent across a network."]],
-            takeaway: "Connectivity alone is not enough: sender and receiver must agree on protocol and addressing."
-          },
-          {
-            title: "Network types & topologies",
-            file: "NETWORKING/Networking-02_1795084705.pdf",
-            core: "Network scale and topology describe where devices connect and how their communication paths are arranged.",
-            walk: "A local area network serves a limited place such as a room or building; wide-area networking connects across larger distances. Topology describes a network's arrangement, such as a central star or a shared bus. Arrangement affects how a fault or busy link impacts communication. These categories answer different questions: scale describes reach, while topology describes structure.",
-            snippet: "if same_site(devices):\\n    network_type = \"local area network\"\\nelse:\\n    network_type = \"wide area network\"\\n\\ntopology = map_connections(devices, links)",
-            flow: ["Identify connected devices", "Estimate geographic scope", "Map links and connection points", "Assess impact of a link failure"],
-            terms: [["LAN", "A local area network covering a limited geographic area."], ["WAN", "A wide area network connecting across larger geographic distances."], ["Topology", "The physical or logical arrangement of network connections."]],
-            takeaway: "Name the network's geographic scale separately from its connection topology."
-          },
-          {
-            title: "Internet services & layered communication",
-            file: "NETWORKING/Networking-03_1795170947.pdf",
-            core: "Layering divides communication into responsibilities so each part can use services from the layer below.",
-            walk: "An application creates meaningful data, transport mechanisms organize communication between endpoints, and network mechanisms move packets between addresses. Lower layers handle transmission on a local medium. On receipt, the layers are interpreted in reverse to deliver data to the right application. Layering gives designers clear boundaries, even though the exact models and names vary.",
-            snippet: "payload = application.create_message()\\nsegment = transport.prepare(payload, destination_port)\\npacket = network.address(segment, destination_ip)\\nframe = link.prepare(packet, next_hop)",
-            flow: ["Application creates data", "Transport identifies conversation", "Network selects destination path", "Link sends to the next hop"],
-            terms: [["Layering", "Organizing communication into levels with defined responsibilities."], ["Address", "An identifier used to locate a device or service."], ["Encapsulation", "Wrapping data with information needed by a lower communication layer."]],
-            takeaway: "When tracing a message, follow encapsulation on send and the reverse process on receive."
-          }
-        ]
-      },
-      {
-        title: "C programming",
-        description: "Build a foundation in structured programming: values, control flow, functions, arrays, and the careful handling of memory.",
-        lessons: [
-          {
-            title: "C program structure & first steps",
-            file: "C PROGRAMMING/CProgramming-01_1795257508.pdf",
-            core: "A C program organizes declarations and functions, with execution beginning at main.",
-            walk: "A source file is translated into a program by a compiler toolchain. The `main` function is the conventional entry point: it sets up local work, calls helpers, and returns a status. Header files declare interfaces such as standard input/output functions. Understanding this structure makes compiler messages and program execution easier to follow.",
-            snippet: "#include <stdio.h>\\n\\nint main(void) {\\n    puts(\"Hello, computer science!\");\\n    return 0;\\n}",
-            flow: ["Write source and include declarations", "Compile and link", "Start at main", "Run statements and return status"],
-            terms: [["Source file", "Human-readable program text supplied to a compiler."], ["main", "The conventional entry function where a C program begins."], ["Header", "A file containing declarations made available to a source file."]],
-            takeaway: "When a C program starts, follow control from `main` and then into any functions it calls."
-          },
-          {
-            title: "Variables, types & expressions",
-            file: "C PROGRAMMING/CProgramming-02_1795419231.pdf",
-            core: "A variable names a typed storage location, and expressions combine values to compute results.",
-            walk: "C declarations specify a type and identifier before a value is used. Types affect the values a variable can represent and which operations make sense. An assignment evaluates its right-hand expression and stores the result in the left-hand variable. Arithmetic, comparison, and logical operators each produce results that can feed later statements.",
-            snippet: "int quantity = 4;\\nfloat price = 2.50f;\\nfloat total = quantity * price;\\nint in_stock = quantity > 0;",
-            flow: ["Declare a type and name", "Evaluate an expression", "Assign the result", "Use the stored value"],
-            terms: [["Type", "A classification that defines a value's representation and valid operations."], ["Variable", "A named location whose value can be used or changed."], ["Expression", "A combination of values and operations that produces a result."]],
-            takeaway: "Check operand types and conversions before assuming an arithmetic expression has the intended result."
-          },
-          {
-            title: "Input, output & decisions",
-            file: "C PROGRAMMING/CProgramming-03_1795430440.pdf",
-            core: "Input/output moves values across the program boundary, and conditionals select actions based on a test.",
-            walk: "A program reads input, validates or converts it, then uses a condition to decide what to do. In C, `if` and `else` execute one path or another depending on whether an expression is nonzero. Output communicates the result. Separating the test from the actions makes decision logic easier to inspect and extend.",
-            snippet: "int score = 72;\\nif (score >= 50) {\\n    puts(\"Pass\");\\n} else {\\n    puts(\"Review the material\");\\n}",
-            flow: ["Read a value", "Evaluate a condition", "Choose a branch", "Present the selected result"],
-            terms: [["Conditional", "A control structure that selects a path based on a test."], ["Branch", "One of the alternative paths through a program."], ["Validation", "Checking that input meets expected rules before using it."]],
-            takeaway: "Use a condition whose true and false cases match the intended decision, and validate external input."
-          },
-          {
-            title: "Loops & repetition",
-            file: "C PROGRAMMING/CProgramming-04_1795522121.pdf",
-            core: "A loop repeats a block while a condition or iteration rule says more work remains.",
-            walk: "A `while` loop checks its condition before each iteration; a `for` loop places initialization, test, and update together. A loop needs a clear stopping condition and progress toward it. If that progress is missing, the loop may never terminate. Loops are useful for processing sequences and repeating a task a known number of times.",
-            snippet: "int total = 0;\\nfor (int i = 1; i <= 5; i++) {\\n    total += i;\\n}\\n/* total is 15 */",
-            flow: ["Initialize loop state", "Test whether work remains", "Run the body", "Update state and test again"],
-            terms: [["Iteration", "One execution of a loop's body."], ["Loop condition", "An expression that determines whether another iteration runs."], ["Infinite loop", "A loop whose termination condition is never reached."]],
-            takeaway: "For every loop, identify initialization, termination condition, and the update that moves toward termination."
-          },
-          {
-            title: "Functions & modular design",
-            file: "C PROGRAMMING/CProgramming-05_1795695696.pdf",
-            core: "A function packages a named operation with inputs and an optional result.",
-            walk: "A caller supplies arguments; the function receives them through parameters, performs its work, and can return a value to the caller. A prototype communicates the function's interface before its definition is used. Breaking work into functions makes it easier to name responsibilities, test units, and reuse operations without copying their logic.",
-            snippet: "int square(int value);\\n\\nint main(void) {\\n    int answer = square(5);\\n    return answer == 25 ? 0 : 1;\\n}\\n\\nint square(int value) { return value * value; }",
-            flow: ["Caller passes arguments", "Parameters receive values", "Function performs a task", "Return value goes to caller"],
-            terms: [["Function", "A named, reusable unit of program behaviour."], ["Parameter", "A named input declared by a function."], ["Return value", "The result a function sends back to its caller."]],
-            takeaway: "Read a function interface as a contract: its parameter types describe inputs and its return type describes the result."
-          },
-          {
-            title: "Arrays, strings & collections",
-            file: "C PROGRAMMING/CProgramming-06_1795695572.pdf",
-            core: "An array stores a fixed-size sequence of same-type elements addressed by an index.",
-            walk: "Array indices in C begin at zero, so an array of length `n` uses valid indices from 0 through `n - 1`. A loop can visit each element in order. C strings are character arrays conventionally terminated by a null character, so their storage must include room for that terminator. Explicit bounds checks prevent reads and writes beyond the array.",
-            snippet: "int scores[] = {81, 76, 94};\\nint count = sizeof scores / sizeof scores[0];\\nfor (int i = 0; i < count; i++) {\\n    printf(\"%d\\\\n\", scores[i]);\\n}",
-            flow: ["Create a sequence", "Start at index zero", "Check index against length", "Read or update the element"],
-            terms: [["Array", "A contiguous sequence of elements with a common type."], ["Index", "A position used to access one array element."], ["Null terminator", "The `\\0` character marking the end of a C string."]],
-            takeaway: "Keep an array access within `0` and `length - 1`, and reserve a terminator when storing a C string."
-          },
-          {
-            title: "Pointers & memory",
-            file: "C PROGRAMMING/CProgramming-07_1795768207.pdf",
-            core: "A pointer stores an address, allowing a program to refer to an object indirectly.",
-            walk: "The address-of operator obtains an object's location, and a pointer variable can store that address. Dereferencing accesses the object at the stored location, so the pointer must be valid and correctly typed. Pointers support efficient data sharing and dynamic structures, but incorrect lifetime or bounds assumptions can cause serious errors. Prefer clear ownership and check validity before dereferencing.",
-            snippet: "int value = 7;\\nint *pointer = &value;  // pointer holds value's address\\nif (pointer != NULL) {\\n    printf(\"%d\\\\n\", *pointer);\\n}",
-            flow: ["Create an object", "Obtain or receive its address", "Store the address in a pointer", "Validate and dereference when needed"],
-            terms: [["Pointer", "A variable whose value is an address."], ["Dereference", "Access the object referred to by a pointer."], ["NULL", "A special pointer value representing no valid object address."]],
-            takeaway: "Before dereferencing a pointer, establish that it refers to a live object of the expected type."
-          }
-        ]
-      },
-      {
-        title: "Java programming",
-        description: "Learn the object-oriented language model through its types, classes, methods, and the runtime that executes compiled bytecode.",
-        lessons: [
-          {
-            title: "Java structure & the runtime",
-            file: "JAVA/Java-01_1795862336.pdf",
-            core: "Java source is compiled to bytecode, which a Java runtime executes on a supported platform.",
-            walk: "A Java class groups related declarations, and a `main` method provides a conventional starting point for an application. The compiler checks source and produces bytecode; the Java Virtual Machine loads and executes that bytecode. This separation means the same compiled program can run wherever a compatible runtime exists.",
-            snippet: "public class Main {\\n    public static void main(String[] args) {\\n        System.out.println(\"Ready to learn\");\\n    }\\n}",
-            flow: ["Write class source", "Compile to bytecode", "JVM loads the class", "main begins execution"],
-            terms: [["Class", "A declaration that groups state and behaviour in Java."], ["Bytecode", "The intermediate instruction format produced by the Java compiler."], ["JVM", "The Java Virtual Machine that loads and executes bytecode."]],
-            takeaway: "Distinguish compilation from execution: `javac` creates bytecode, and the JVM runs it."
-          },
-          {
-            title: "Classes, objects & methods",
-            file: "JAVA/Java-02_1796034807.pdf",
-            core: "A class describes a kind of object; an object carries state and responds to method calls.",
-            walk: "Fields represent object state, while methods define operations that can read or change that state. Constructing an object creates an instance from the class description. A caller invokes a method on that instance, and the method can return a result. This relationship helps organize a program around responsibilities instead of one large sequence of statements.",
-            snippet: "class Counter {\\n    private int value;\\n    void increment() { value++; }\\n    int current() { return value; }\\n}\\nCounter counter = new Counter();\\ncounter.increment();",
-            flow: ["Declare a class", "Construct an object", "Call a method", "Method reads or changes state"],
-            terms: [["Object", "A runtime instance with state and behaviour."], ["Field", "A variable declared as part of a class or object."], ["Method", "A function associated with a class or object."]],
-            takeaway: "Follow a method call from the receiving object to its implementation and note which fields it changes."
-          },
-          {
-            title: "Types, inheritance & reuse",
-            file: "JAVA/Java-03_1796121104.pdf",
-            core: "Types define what operations are valid, and inheritance can specialize shared class behaviour.",
-            walk: "A declared type constrains which values a variable can refer to and which operations are available. A subclass can extend a superclass, reuse accessible behaviour, and override a method to specialize it. Code using a superclass reference can then work with different subclass objects through dynamic dispatch. Use inheritance to model a genuine shared relationship, not merely to avoid writing a few lines twice.",
-            snippet: "class Animal {\\n    void speak() { System.out.println(\"...\"); }\\n}\\nclass Dog extends Animal {\\n    @Override void speak() { System.out.println(\"Woof\"); }\\n}",
-            flow: ["Declare a base contract", "Extend or implement it", "Create a concrete object", "Dispatch the matching method"],
-            terms: [["Inheritance", "A class relationship in which a subclass derives behaviour from a superclass."], ["Override", "A subclass replacement for an inherited method implementation."], ["Polymorphism", "Using a shared type to work with different concrete implementations."]],
-            takeaway: "When a method is overridden, the actual object's implementation can run even when the reference uses a base type."
-          }
-        ]
-      },
-      {
-        title: "Database management systems",
-        description: "Move from persistent records to structured relational data, queries, and the safeguards that keep stored information dependable.",
-        lessons: [
-          {
-            title: "Databases & DBMS purpose",
-            file: "DATABASE MANAGEMENT SYSTEM/DBMS-01_1796207458.pdf",
-            core: "A database stores organized data, and a DBMS provides controlled ways to define, query, and maintain it.",
-            walk: "Applications often need data to outlive a single process and remain usable by multiple users. A DBMS mediates access to stored records, applies defined structures, and supports retrieval and updates. This is different from treating a collection of files as an unstructured pile: the DBMS provides a shared model and operations for managing information.",
-            snippet: "connection = db.connect(configuration)\\nrows = connection.query(\"SELECT name FROM learners\")\\nfor row in rows:\\n    display(row[\"name\"])",
-            flow: ["Application requests data", "DBMS interprets the operation", "Storage is read or changed", "Structured results are returned"],
-            terms: [["Database", "An organized collection of data."], ["DBMS", "Software for defining, querying, and managing databases."], ["Query", "A request to retrieve or manipulate data."]],
-            takeaway: "The application describes the data operation; the DBMS manages how that operation is carried out against storage."
-          },
-          {
-            title: "Relational tables & keys",
-            file: "DATABASE MANAGEMENT SYSTEM/DBMS-02_1796294033.pdf",
-            core: "A relational database organizes records into tables and uses keys to identify and connect rows.",
-            walk: "A table models one kind of entity using rows and columns. A primary key uniquely identifies each row; a foreign key stores a reference to a related row in another table. These constraints express relationships explicitly and help prevent ambiguous or orphaned records. A join can then combine related rows when an application needs a wider view.",
-            snippet: "CREATE TABLE learner (\\n  learner_id INTEGER PRIMARY KEY,\\n  name TEXT NOT NULL\\n);\\nCREATE TABLE enrollment (\\n  learner_id INTEGER REFERENCES learner(learner_id),\\n  course TEXT NOT NULL\\n);",
-            flow: ["Model entities as tables", "Choose a unique primary key", "Reference related rows with foreign keys", "Join tables when reading related data"],
-            terms: [["Row", "One record in a relational table."], ["Primary key", "A column or set of columns that uniquely identifies a row."], ["Foreign key", "A reference constrained to identify a row in another table."]],
-            takeaway: "Use a primary key to identify a row and a foreign key to represent a relationship between tables."
-          },
-          {
-            title: "SQL: retrieve and change data",
-            file: "DATABASE MANAGEMENT SYSTEM/DBMS-03_1796380484.pdf",
-            core: "SQL expresses operations on relational data, including selecting, inserting, updating, and deleting rows.",
-            walk: "A `SELECT` statement describes the columns and rows to retrieve; `WHERE` narrows the matching set. `INSERT` adds rows, while `UPDATE` and `DELETE` change existing data. The filter on a change statement is especially important: omitting it may affect every row. Applications should pass user-supplied values as parameters rather than concatenating them into SQL text.",
-            snippet: "SELECT name, course\\nFROM enrollment\\nWHERE learner_id = ?;\\n\\nUPDATE enrollment\\nSET course = ?\\nWHERE learner_id = ?;",
-            flow: ["Choose an operation", "Name target table and fields", "Apply a condition or parameters", "Review the affected rows"],
-            terms: [["SELECT", "An SQL statement that retrieves data."], ["WHERE", "A clause that filters rows by a condition."], ["Parameter", "A separately supplied value bound to a query placeholder."]],
-            takeaway: "Before running UPDATE or DELETE, verify the predicate identifies exactly the intended rows."
-          },
-          {
-            title: "Normalization & data integrity",
-            file: "DATABASE MANAGEMENT SYSTEM/DBMS-04_1796466948.pdf",
-            core: "Normalization organizes related facts to reduce duplication and prevent inconsistent updates.",
-            walk: "When the same fact is copied into many rows, changing only some copies creates disagreement. Normalization separates entities and relationships so each fact has an appropriate home, then connects them with keys. Constraints such as `NOT NULL`, uniqueness, and referential integrity make invalid states harder to store. The goal is dependable structure, not splitting data into tables without a reason.",
-            snippet: "-- Keep learner details in one table and course facts in another.\\nSELECT learner.name, enrollment.course\\nFROM learner\\nJOIN enrollment\\n  ON learner.learner_id = enrollment.learner_id;",
-            flow: ["Identify repeated facts", "Separate distinct entities", "Connect records with keys", "Enforce valid relationships"],
-            terms: [["Normalization", "Structuring relational data to reduce undesirable redundancy."], ["Integrity constraint", "A rule that restricts stored values or relationships."], ["Redundancy", "Repeated storage of the same fact in multiple places."]],
-            takeaway: "Store a fact in one authoritative place where practical, and use keys to connect it to related records."
-          },
-          {
-            title: "Transactions, safety & recovery",
-            file: "DATABASE MANAGEMENT SYSTEM/DBMS-05_1796639840.pdf",
-            core: "A transaction groups related database operations so they succeed or fail as a unit.",
-            walk: "A multi-step change can leave data inconsistent if only some steps complete. A transaction establishes a boundary: commit makes the complete change durable, while rollback abandons it. Isolation coordinates concurrent work, and consistency rules preserve valid database states. These properties are commonly summarized as ACID, a useful model for reasoning about dependable updates.",
-            snippet: "BEGIN TRANSACTION;\\nUPDATE account SET balance = balance - 20 WHERE id = 1;\\nUPDATE account SET balance = balance + 20 WHERE id = 2;\\nCOMMIT; -- or ROLLBACK if a step fails",
-            flow: ["Begin transaction", "Perform related changes", "Validate the outcome", "Commit all changes or roll back"],
-            terms: [["Transaction", "A group of database operations treated as one logical unit."], ["Commit", "The action that completes and saves a transaction."], ["Rollback", "The action that cancels a transaction's uncommitted changes."]],
-            takeaway: "Wrap related updates in one transaction so a failure cannot leave only half of the intended change."
-          }
-        ]
-      },
-      {
-        title: "Visual Basic 6.0",
-        description: "Explore event-driven desktop programming: forms present a user interface and controls respond to events.",
-        lessons: [
-          {
-            title: "Forms, controls & events",
-            file: "VISUAL BASICS 6.0/VB-01_1796726030.pdf",
-            core: "A Visual Basic form hosts interface controls, and event procedures define what happens when users interact with them.",
-            walk: "A form is a window-like container; controls such as buttons and text boxes expose properties and raise events. Instead of one uninterrupted main loop written by the application, the environment dispatches events to matching procedures. The procedure reads control values, performs a task, and updates the interface. This is the core event-driven pattern.",
-            snippet: "Private Sub cmdGreet_Click()\\n    Dim person As String\\n    person = txtName.Text\\n    lblMessage.Caption = \"Hello, \" & person\\nEnd Sub",
-            flow: ["User activates a control", "The control raises an event", "Event procedure reads form state", "Procedure updates the interface"],
-            terms: [["Form", "A visual container for a Visual Basic user interface."], ["Control", "A UI element such as a button, label, or text box."], ["Event procedure", "A routine associated with an event such as a click."]],
-            takeaway: "Trace an interface action from the control's event to the procedure and then to any changed properties."
-          },
-          {
-            title: "Variables, procedures & program flow",
-            file: "VISUAL BASICS 6.0/VB-02_1796821051.pdf",
-            core: "Variables hold values, and procedures organize reusable actions that an event handler can call.",
-            walk: "A form event is a natural starting point, but complex work should be moved into named procedures. A procedure can accept arguments, calculate a result, and return it through a function value or update a defined output. This keeps UI event handling focused on reading inputs and presenting results, while program logic stays understandable and reusable.",
-            snippet: "Private Function AddValues(ByVal first As Integer, _\\n                           ByVal second As Integer) As Integer\\n    AddValues = first + second\\nEnd Function",
-            flow: ["Event handler receives input", "Values are passed to a procedure", "Procedure computes a result", "Caller displays or uses the result"],
-            terms: [["Variable", "A named location used to store a value."], ["Procedure", "A named block of statements that performs a task."], ["Function", "A procedure that returns a value to its caller."]],
-            takeaway: "Pass the values a procedure needs explicitly and keep presentation code distinct from calculation logic."
-          }
-        ]
-      }
+    const subjects = {
+      "BOOLEAN ALGEBRA": "Boolean Algebra",
+      "C PROGRAMMING": "C Programming",
+      "DATABASE MANAGEMENT SYSTEM": "Database Management System",
+      "FUNDAMENTAL OF COMPUTER": "Fundamentals of Computer",
+      "JAVA": "Java",
+      "MICROPROCESSOR": "Microprocessor",
+      "NETWORKING": "Networking",
+      "OPERATING SYSTEM": "Operating System",
+      "SOFTWARE": "Software",
+      "VISUAL BASICS 6.0": "Visual Basics 6.0"
+    };
+
+    const pdfFiles = [
+      "BOOLEAN ALGEBRA/Boolean-01_1793966381.pdf",
+      "BOOLEAN ALGEBRA/Boolean-02_1794048880.pdf",
+      "C PROGRAMMING/CProgramming-01_1795257508.pdf",
+      "C PROGRAMMING/CProgramming-02_1795419231.pdf",
+      "C PROGRAMMING/CProgramming-03_1795430440.pdf",
+      "C PROGRAMMING/CProgramming-04_1795522121.pdf",
+      "C PROGRAMMING/CProgramming-05_1795695696.pdf",
+      "C PROGRAMMING/CProgramming-06_1795695572.pdf",
+      "C PROGRAMMING/CProgramming-07_1795768207.pdf",
+      "DATABASE MANAGEMENT SYSTEM/DBMS-01_1796207458.pdf",
+      "DATABASE MANAGEMENT SYSTEM/DBMS-02_1796294033.pdf",
+      "DATABASE MANAGEMENT SYSTEM/DBMS-03_1796380484.pdf",
+      "DATABASE MANAGEMENT SYSTEM/DBMS-04_1796466948.pdf",
+      "DATABASE MANAGEMENT SYSTEM/DBMS-05_1796639840.pdf",
+      "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-01_1793701833.pdf",
+      "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-02_1793793057.pdf",
+      "FUNDAMENTAL OF COMPUTER/FundamentalsandDataRepresentation-03_1793876436.pdf",
+      "JAVA/Java-01_1795862336.pdf",
+      "JAVA/Java-02_1796034807.pdf",
+      "JAVA/Java-03_1796121104.pdf",
+      "MICROPROCESSOR/Microprocessor_1794307265.pdf",
+      "NETWORKING/Networking-01_1794998319.pdf",
+      "NETWORKING/Networking-02_1795084705.pdf",
+      "NETWORKING/Networking-03_1795170947.pdf",
+      "OPERATING SYSTEM/OperatingSystem-01_1794571236.pdf",
+      "OPERATING SYSTEM/OperatingSystem-02_1794653211.pdf",
+      "SOFTWARE/FileConcepts_1794825625.pdf",
+      "SOFTWARE/Instruction_1794911670.pdf",
+      "SOFTWARE/Software-01_1794393279.pdf",
+      "SOFTWARE/Software-02_1794495828.pdf",
+      "VISUAL BASICS 6.0/VB-01_1796726030.pdf",
+      "VISUAL BASICS 6.0/VB-02_1796821051.pdf"
     ];
 
-    const allLessons = modules.flatMap((module, moduleIndex) =>
-      module.lessons.map((lesson, lessonIndex) => ({ ...lesson, module, moduleIndex, lessonIndex }))
-    );
-    const completed = new Set(JSON.parse(localStorage.getItem("fieldnotes-completed") || "[]"));
-    let activeIndex = 0;
-    let selectedGlossary = -1;
+    const documents = pdfFiles.map(path => {
+      const [subjectKey, filename] = path.split("/");
+      const stem = filename.replace(/\.pdf$/i, "").replace(/_\d+$/, "");
+      let title = stem
+        .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/[_-]+/g, " ")
+        .replace(/^Fundamentalsand/, "Fundamentals and")
+        .replace(/\b0(\d)\b/, "Part 0$1");
+      return { path, subjectKey, subject: subjects[subjectKey], title };
+    });
 
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      })[char]);
+    const courseList = document.getElementById("courseList");
+    const searchInput = document.getElementById("searchInput");
+    const viewer = document.getElementById("pdfViewer");
+    const openButton = document.getElementById("openButton");
+    const downloadButton = document.getElementById("downloadButton");
+    const previousButton = document.getElementById("previousButton");
+    const nextButton = document.getElementById("nextButton");
+    const menuToggle = document.getElementById("menuToggle");
+    const libraryNav = document.getElementById("libraryNav");
+    let activePath = "";
+
+    function pdfUrl(path) {
+      return path.split("/").map(segment => encodeURIComponent(segment)).join("/");
     }
 
-    function highlight(source) {
-      let html = escapeHTML(source);
-      html = html.replace(/(\/\/.*|#(?:\s.*)?|\/\*.*?\*\/)/g, '<span class="cm">$1</span>');
-      html = html.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span class="str">$1</span>');
-      html = html.replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
-      html = html.replace(/\b(int|float|char|void|if|else|for|while|return|class|public|private|static|new|true|false|NULL|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|TEXT|INTEGER|REFERENCES|SELECT|FROM|WHERE|UPDATE|SET|JOIN|ON|BEGIN|TRANSACTION|COMMIT|Dim|As|ByVal|Function|End|Sub)\b/g, '<span class="kw">$1</span>');
-      html = html.replace(/\b(printf|puts|main|println|square|AddValues)\b/g, '<span class="fn">$1</span>');
-      return html;
-    }
+    function renderLibrary() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const matching = documents.filter(document =>
+        `${document.subject} ${document.title} ${document.path}`.toLocaleLowerCase().includes(query)
+      );
+      document.getElementById("documentCount").textContent = query
+        ? `${matching.length} of ${documents.length} PDFs`
+        : `${documents.length} PDFs`;
+      courseList.replaceChildren();
 
-    function renderOutline() {
-      const outline = document.getElementById("outline");
-      outline.innerHTML = modules.map((module, moduleIndex) => `
-        <section class="module">
-          <button class="module-title" data-module="${moduleIndex}" aria-expanded="true">
-            <span class="module-number">${String(moduleIndex + 1).padStart(2, "0")}</span>
-            <span>${escapeHTML(module.title)}</span>
-            <span class="module-count">${module.lessons.length}</span>
-          </button>
-          <div class="lesson-list" id="module-${moduleIndex}">
-            ${module.lessons.map((lesson, lessonIndex) => {
-              const globalIndex = allLessons.findIndex(item => item.moduleIndex === moduleIndex && item.lessonIndex === lessonIndex);
-              return `<button class="lesson-link ${globalIndex === activeIndex ? "active" : ""} ${completed.has(globalIndex) ? "done" : ""}" data-lesson="${globalIndex}">
-                <span class="lesson-dot"></span><span>${escapeHTML(lesson.title)}</span>
-              </button>`;
-            }).join("")}
-          </div>
-        </section>`).join("");
-      outline.querySelectorAll(".lesson-link").forEach(button => button.addEventListener("click", () => selectLesson(Number(button.dataset.lesson))));
-      outline.querySelectorAll(".module-title").forEach(button => button.addEventListener("click", () => {
-        const list = document.getElementById(`module-${button.dataset.module}`);
-        const expanded = button.getAttribute("aria-expanded") === "true";
-        button.setAttribute("aria-expanded", String(!expanded));
-        list.hidden = expanded;
-      }));
-      updateProgress();
-    }
-
-    function renderReader(lesson, index) {
-      const codeText = lesson.snippet.replace(/\\n/g, "\n");
-      const previousDisabled = index === 0 ? "disabled" : "";
-      const nextDisabled = index === allLessons.length - 1 ? "disabled" : "";
-      document.getElementById("reader").innerHTML = `
-        <div class="breadcrumb"><span>OAVS syllabus</span><span aria-hidden="true">/</span><span>${escapeHTML(lesson.module.title)}</span></div>
-        <div class="lesson-meta"><span class="tag">MODULE ${String(lesson.moduleIndex + 1).padStart(2, "0")}</span><span class="reading-time">${lesson.module.lessons.length} lessons in this module</span></div>
-        <h1>${escapeHTML(lesson.title)}</h1>
-        <p class="dek">${escapeHTML(lesson.core)}</p>
-        <div class="lesson-nav">
-          <button class="nav-btn" id="prevLesson" ${previousDisabled}>← Previous</button>
-          <button class="nav-btn" id="nextLesson" ${nextDisabled}>Next →</button>
-          <span class="lesson-index">${String(index + 1).padStart(2, "0")} / ${allLessons.length}</span>
-        </div>
-        <section class="article-section">
-          <h2>Start with the idea</h2>
-          <p class="dropcap">${escapeHTML(lesson.module.description)}</p>
-          <p>${escapeHTML(lesson.walk)}</p>
-          <div class="callout"><span aria-hidden="true">✳</span><span><strong>Reading note.</strong> The repository's PDF is the primary source. This lesson provides a learning frame and an original example; check the linked slides for the exact terminology and sequence used in the notes.</span></div>
-        </section>
-        <section class="article-section">
-          <h2>Walk through an example</h2>
-          <p>Follow the values from the point of entry through the operation and into the result. The sample below illustrates the lesson's idea; it is deliberately small enough to trace one statement at a time.</p>
-          <div class="code-card">
-            <div class="code-head"><span>TEACHING EXAMPLE · ${escapeHTML(lesson.file.split("/")[0])}</span><button id="copyCode" type="button">Copy</button></div>
-            <pre><code id="lessonCode">${highlight(codeText)}</code></pre>
-          </div>
-          <p class="code-note">Example code is authored for this companion guide; it is not extracted from the scanned PDF.</p>
-        </section>
-        <section class="article-section">
-          <h2>Execution path</h2>
-          <p>The important question is not only what each component does, but how control and data pass from one step to the next.</p>
-          <div class="flow" aria-label="Execution path">${lesson.flow.map((step, stepIndex) =>
-            `${stepIndex ? '<span class="flow-arrow" aria-hidden="true">→</span>' : ""}<div class="flow-step">${escapeHTML(step)}</div>`
-          ).join("")}</div>
-        </section>
-        <section class="article-section">
-          <h2>Keep in mind</h2>
-          <div class="takeaway"><strong>Practical takeaway</strong><br>${escapeHTML(lesson.takeaway)}</div>
-        </section>
-        <div class="finish-row">
-          <span class="finish-hint">Progress is saved in this browser.</span>
-          <button id="completeLesson" class="complete-btn ${completed.has(index) ? "completed" : ""}">${completed.has(index) ? "✓ Completed" : "Mark complete"}</button>
-        </div>`;
-      document.getElementById("prevLesson").addEventListener("click", () => selectLesson(index - 1));
-      document.getElementById("nextLesson").addEventListener("click", () => selectLesson(index + 1));
-      document.getElementById("copyCode").addEventListener("click", async event => {
-        const button = event.currentTarget;
-        await navigator.clipboard.writeText(codeText);
-        button.textContent = "Copied";
-        window.setTimeout(() => { button.textContent = "Copy"; }, 1200);
+      const grouped = new Map();
+      matching.forEach(document => {
+        if (!grouped.has(document.subjectKey)) grouped.set(document.subjectKey, []);
+        grouped.get(document.subjectKey).push(document);
       });
-      document.getElementById("completeLesson").addEventListener("click", () => {
-        if (completed.has(index)) completed.delete(index);
-        else completed.add(index);
-        localStorage.setItem("fieldnotes-completed", JSON.stringify([...completed]));
-        renderReader(lesson, index);
-        renderOutline();
-      });
-    }
 
-    function renderFileMap(lesson) {
-      const link = document.getElementById("fileMap");
-      link.innerHTML = `<a class="file-link" href="${encodeURI(lesson.file)}" target="_blank" rel="noopener">
-        <span class="file-label">EXACT REPOSITORY FILE · OPEN PDF ↗</span>${escapeHTML(lesson.file)}</a>`;
-    }
+      grouped.forEach((items, subjectKey) => {
+        const section = document.createElement("section");
+        section.className = "subject";
+        const heading = document.createElement("div");
+        heading.className = "subject-heading";
+        const subjectName = document.createElement("span");
+        subjectName.textContent = subjects[subjectKey];
+        const count = document.createElement("span");
+        count.className = "subject-count";
+        count.textContent = items.length;
+        heading.append(subjectName, count);
 
-    function renderQuiz(lesson) {
-      const relatedCores = allLessons.filter(item => item !== lesson).map(item => item.core);
-      const distractor1 = relatedCores[0];
-      const distractor2 = relatedCores[1];
-      const correctFlow = lesson.flow.join(" → ");
-      const flowDistractor = [...lesson.flow].reverse().join(" → ");
-      const choices1 = [
-        { text: lesson.core, correct: true },
-        { text: distractor1, correct: false },
-        { text: distractor2, correct: false }
-      ];
-      const choices2 = [
-        { text: correctFlow, correct: true },
-        { text: flowDistractor, correct: false },
-        { text: `${lesson.flow[0]} → ${lesson.flow[lesson.flow.length - 1]} → ${lesson.flow.slice(1, -1).reverse().join(" → ")}`, correct: false }
-      ];
-      const rotateChoices = (choices, shift) => choices.map((_, choiceIndex) => choices[(choiceIndex + shift) % choices.length]);
-      const questionOffset = activeIndex % 3;
-      const questions = [
-        { prompt: `Which statement best captures “${lesson.title}”?`, choices: rotateChoices(choices1, questionOffset) },
-        { prompt: "Which sequence matches the execution path in this lesson?", choices: rotateChoices(choices2, (questionOffset + 1) % 3) }
-      ];
-      const quiz = document.getElementById("quiz");
-      quiz.innerHTML = questions.map((question, questionIndex) => `
-        <div class="quiz-question" data-question="${questionIndex}">
-          <p class="quiz-prompt">${questionIndex + 1}. ${escapeHTML(question.prompt)}</p>
-          ${question.choices.map((choice, choiceIndex) => `<label class="quiz-option">
-            <input type="radio" name="q${questionIndex}" value="${choiceIndex}">
-            <span>${escapeHTML(choice.text)}</span>
-          </label>`).join("")}
-        </div>`).join("");
-      document.getElementById("quizFeedback").textContent = "";
-      document.getElementById("checkQuiz").onclick = () => {
-        let score = 0;
-        let answered = 0;
-        questions.forEach((question, questionIndex) => {
-          const selected = quiz.querySelector(`input[name="q${questionIndex}"]:checked`);
-          const options = quiz.querySelectorAll(`[data-question="${questionIndex}"] .quiz-option`);
-          options.forEach((option, choiceIndex) => {
-            option.classList.remove("correct", "incorrect");
-            if (question.choices[choiceIndex].correct) option.classList.add("correct");
-            if (selected && Number(selected.value) === choiceIndex && !question.choices[choiceIndex].correct) option.classList.add("incorrect");
+        const list = document.createElement("div");
+        list.className = "document-list";
+        items.forEach(pdf => {
+          const button = document.createElement("button");
+          button.className = "document-button";
+          button.type = "button";
+          button.dataset.path = pdf.path;
+          button.setAttribute("aria-current", pdf.path === activePath ? "page" : "false");
+          const icon = document.createElement("span");
+          icon.className = "pdf-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = "PDF";
+          const label = document.createElement("span");
+          label.className = "document-name";
+          label.textContent = pdf.title;
+          button.append(icon, label);
+          button.addEventListener("click", () => {
+            selectDocument(pdf.path);
+            closeMobileMenu();
           });
-          if (selected) {
-            answered++;
-            if (question.choices[Number(selected.value)].correct) score++;
-          }
+          list.append(button);
         });
-        document.getElementById("quizFeedback").textContent = answered < questions.length
-          ? `Answer both questions to finish. ${score} correct so far.`
-          : score === questions.length ? "Excellent — both answers are correct." : `${score} of 2 correct. Review the highlighted answers and try again.`;
-      };
+        section.append(heading, list);
+        courseList.append(section);
+      });
+
+      if (matching.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "No PDFs match your search.";
+        courseList.append(empty);
+      }
     }
 
-    function renderGlossary(lesson) {
-      const glossary = document.getElementById("glossary");
-      glossary.innerHTML = lesson.terms.map(([term], index) =>
-        `<button class="glossary-term ${selectedGlossary === index ? "selected" : ""}" data-term="${index}">${escapeHTML(term)}</button>`
-      ).join("");
-      glossary.querySelectorAll(".glossary-term").forEach(button => button.addEventListener("click", () => {
-        selectedGlossary = Number(button.dataset.term);
-        const [term, definition] = lesson.terms[selectedGlossary];
-        document.getElementById("glossaryDefinition").innerHTML = `<strong>${escapeHTML(term)}:</strong> ${escapeHTML(definition)}`;
-        glossary.querySelectorAll(".glossary-term").forEach(item => item.classList.toggle("selected", item === button));
-      }));
-      if (selectedGlossary >= lesson.terms.length) selectedGlossary = -1;
-      document.getElementById("glossaryDefinition").textContent = selectedGlossary < 0
-        ? "Select a term to see its meaning in this lesson."
-        : `${lesson.terms[selectedGlossary][0]}: ${lesson.terms[selectedGlossary][1]}`;
+    function selectDocument(path) {
+      const index = documents.findIndex(document => document.path === path);
+      if (index < 0) return;
+      const selectedDocument = documents[index];
+      const url = pdfUrl(selectedDocument.path);
+      activePath = selectedDocument.path;
+      document.getElementById("currentSubject").textContent = selectedDocument.subject;
+      document.getElementById("currentTitle").textContent = selectedDocument.title;
+      viewer.src = `${url}#toolbar=1&navpanes=0&view=FitH`;
+      viewer.title = `${selectedDocument.title} — ${selectedDocument.subject}`;
+      openButton.href = url;
+      downloadButton.href = url;
+      downloadButton.download = selectedDocument.path.split("/").pop();
+      previousButton.disabled = index === 0;
+      nextButton.disabled = index === documents.length - 1;
+      previousButton.onclick = () => selectDocument(documents[index - 1].path);
+      nextButton.onclick = () => selectDocument(documents[index + 1].path);
+      renderLibrary();
     }
 
-    function updateProgress() {
-      const total = allLessons.length;
-      const done = completed.size;
-      document.getElementById("progressText").textContent = `${done} / ${total}`;
-      document.getElementById("progressFill").style.width = `${total ? done / total * 100 : 0}%`;
+    function closeMobileMenu() {
+      libraryNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open course library");
     }
 
-    function selectLesson(index) {
-      if (index < 0 || index >= allLessons.length) return;
-      activeIndex = index;
-      selectedGlossary = -1;
-      const lesson = allLessons[index];
-      renderReader(lesson, index);
-      renderFileMap(lesson);
-      renderQuiz(lesson);
-      renderGlossary(lesson);
-      renderOutline();
-      document.querySelectorAll(".lesson-link").forEach(button => button.classList.toggle("active", Number(button.dataset.lesson) === index));
-      const activeModule = document.getElementById(`module-${lesson.moduleIndex}`);
-      activeModule.hidden = false;
-      document.querySelector(`.module-title[data-module="${lesson.moduleIndex}"]`).setAttribute("aria-expanded", "true");
-      document.getElementById("courseNav").classList.remove("open");
-      document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    const savedTheme = localStorage.getItem("fieldnotes-theme");
-    if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";
-    document.getElementById("themeLabel").textContent = savedTheme === "dark" ? "Light mode" : "Dark mode";
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      const dark = document.documentElement.dataset.theme !== "dark";
-      if (dark) document.documentElement.dataset.theme = "dark";
-      else delete document.documentElement.dataset.theme;
-      localStorage.setItem("fieldnotes-theme", dark ? "dark" : "light");
-      document.getElementById("themeLabel").textContent = dark ? "Light mode" : "Dark mode";
+    searchInput.addEventListener("input", renderLibrary);
+    menuToggle.addEventListener("click", () => {
+      const isOpen = libraryNav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Close course library" : "Open course library");
     });
-    document.getElementById("menuToggle").addEventListener("click", event => {
-      const nav = document.getElementById("courseNav");
-      const open = !nav.classList.contains("open");
-      nav.classList.toggle("open", open);
-      event.currentTarget.setAttribute("aria-expanded", String(open));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMobileMenu();
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      const index = documents.findIndex(document => document.path === activePath);
+      if (event.key === "ArrowLeft" && index > 0) selectDocument(documents[index - 1].path);
+      if (event.key === "ArrowRight" && index < documents.length - 1) selectDocument(documents[index + 1].path);
     });
 
-    renderOutline();
-    selectLesson(0);
+    renderLibrary();
+    const requestedPath = new URLSearchParams(window.location.search).get("file");
+    selectDocument(documents.some(document => document.path === requestedPath) ? requestedPath : documents[0].path);
   </script>
 </body>
 </html>
