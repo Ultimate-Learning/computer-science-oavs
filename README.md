@@ -54,3 +54,4 @@ To enable deployment, a repository administrator must set **Settings â†’ Pages â
 - [Visual Basics 6.0](VISUAL%20BASICS%206.0/)
   - [Visual Basics - Part 01](VISUAL%20BASICS%206.0/VB-01_1796726030.pdf)
   - [Visual Basics - Part 02](VISUAL%20BASICS%206.0/VB-02_1796821051.pdf)
+  - [Visual Basics - Part 03](VISUAL%20BASICS%206.0/VB-03_1796898449.pdf)
